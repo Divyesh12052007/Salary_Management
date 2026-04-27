@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="flex gap-4 mb-4">
+    <div class="glass-panel" style="padding: 1.5rem; flex: 1;">
+        <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem;">Total Employees</h4>
+        <h2 style="font-size: 2.5rem; color: var(--accent);">{{ total_emp }}</h2>
+    </div>
+    <div class="glass-panel" style="padding: 1.5rem; flex: 1;">
+        <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem;">Current Month HR Cost</h4>
+        <h2 style="font-size: 2.5rem; color: var(--success);">₹{{ "{:,.2f}".format(total_cost) }}</h2>
+    </div>
+    <div class="glass-panel" style="padding: 1.5rem; flex: 1;">
+        <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem;">Payslips Issued</h4>
+        <h2 style="font-size: 2.5rem; color: var(--text-primary);">{{ recent_count }}</h2>
+    </div>
+</div>
+
+<div class="flex justify-between items-center mb-4">
+    <h2>Employee Management</h2>
+    <div class="flex gap-4">
+        <a href="{{ url_for('hr.export_employees') }}" class="btn" style="background: rgba(255,255,255,0.1); border: 1px solid var(--surface-border); color: white;">Export CSV</a>
+        <a href="{{ url_for('hr.add_employee') }}" class="btn btn-primary">+ Register Employee</a>
+    </div>
+</div>
+
+<div class="glass-panel mb-4" style="padding: 1.5rem;">
+    <form method="GET" class="flex gap-4 items-center">
+        <div style="flex: 1;">
+            <input type="text" name="name" class="form-control" placeholder="Search by name..." value="{{ search_name }}">
+        </div>
+        <div style="flex: 1;">
+            <select name="department" class="form-control">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept }}" {% if search_dept == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('hr.dashboard') }}" class="btn" style="color: var(--text-secondary);">Clear</a>
+    </form>
+</div>
+
+<div class="glass-panel table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td style="font-weight: 600;">{{ emp.name }}</td>
+                <td>{{ emp.email }}</td>
+                <td><span style="background: rgba(99,102,241,0.2); padding: 0.2rem 0.5rem; border-radius: 4px; color: #a5b4fc;">{{ emp.department }}</span></td>
+                <td>{{ emp.designation }}</td>
+                <td class="flex gap-4">
+                    <a href="{{ url_for('hr.edit_employee', id=emp._id) }}" style="color: var(--accent); text-decoration: none;">✎ Edit</a>
+                    <a href="{{ url_for('hr.assign_template', emp_id=emp._id) }}" style="color: var(--success); text-decoration: none;">Assign Template</a>
+                    <a href="{{ url_for('hr.calculate_salary', emp_id=emp._id) }}" style="color: var(--text-secondary); text-decoration: none;">Calc Salary</a>
+                    <a href="{{ url_for('hr.delete_employee', id=emp._id) }}" style="color: var(--danger); text-decoration: none;" onclick="return confirm('Are you sure you want to delete this employee?');">🗑 Delete</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">No employees found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
